@@ -1,0 +1,44 @@
+# TEE secrets - DO NOT COMMIT
+mnemonic.txt
+encryption-key.pem
+*.key
+*.pem
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# TEE attestation artifacts
+attestation-reports/
+quotes/
+
+# Foundry/Forge
+contracts/cache/
+contracts/out/
+contracts/outputs/
+contracts/broadcast/
+
+# Build artifacts
+/bin
+.docker-build-tmp
+
+# Config and keystores
+/config
+/keystores
+
+# Dependencies
+node_modules/
+lib/
+
+# OS files
+.DS_Store
+*.swp
+*.swo
+
+# IDE
+.idea/
+.vscode/
+
+# Logs
+*.log

@@ -1,0 +1,20 @@
+version: '3.8'
+
+# This is an example Docker Compose file. Replace it with your actual application.
+# Your compose file will be deployed and run inside a TEE with cryptographic attestation.
+
+services:
+  # Example: Simple web service
+  app:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+
+  # Add your services here...
+  # Examples:
+  # - Web APIs (Node.js, Python, Go, etc.)
+  # - Background workers
+  # - Cron jobs

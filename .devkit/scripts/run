@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -e
+
+# source in helper functions
+source "$( dirname "${BASH_SOURCE[0]}" )/helpers/helpers.sh"
+
+# Check if context parameter is provided
+if [ -z "$1" ]; then
+    log "Error: Missing context parameter"
+    log "Usage: ./run '{\"version\":\"0.0.1\",\"context\":{...}}'"
+    exit 1
+fi
+
+# Parse the JSON context
+CONTEXT="$1"
+
+# Check for required tools
+ensureJq
+ensureDocker
+
+ENVIRONMENT=$(echo "$CONTEXT" | jq -r '.context.name')
+if [ "$ENVIRONMENT" == "null" ] || [ -z "$ENVIRONMENT" ]; then
+    log "Error: Missing name (environment) in context"
+    exit 1
+fi
+
+log "Starting TEE AVS for environment: $ENVIRONMENT"
+
+# Extract contract addresses from context
+L1_CONTRACTS=$(echo "$CONTEXT" | jq -r '.context.deployed_l1_contracts')
+L2_CONTRACTS=$(echo "$CONTEXT" | jq -r '.context.deployed_l2_contracts')
+
+if [ "$L1_CONTRACTS" == "null" ] || [ -z "$L1_CONTRACTS" ] || [ "$L2_CONTRACTS" == "null" ] || [ -z "$L2_CONTRACTS" ]; then
+    log "Error: Need to deploy contracts. Please run 'devkit avs devnet start'"
+    exit 1
+fi
+
+# Extract RPC URLs
+L1_RPC_URL=$(echo "$CONTEXT" | jq -r '.context.chains.l1.rpc_url')
+L2_RPC_URL=$(echo "$CONTEXT" | jq -r '.context.chains.l2.rpc_url')
+
+# Ensure Docker can access the RPC URLs
+L1_DOCKER_RPC_URL=$(ensureDockerHost "$L1_RPC_URL")
+L2_DOCKER_RPC_URL=$(ensureDockerHost "$L2_RPC_URL")
+
+log "L1 RPC URL: $L1_DOCKER_RPC_URL"
+log "L2 RPC URL: $L2_DOCKER_RPC_URL"
+log "L1 Contracts: $L1_CONTRACTS"
+log "L2 Contracts: $L2_CONTRACTS"
+
+# Run the TEE AVS container
+log "Starting TEE AVS container..."
+docker run -d \
+    --name tee-avs-${ENVIRONMENT} \
+    --rm \
+    -p 8080:8080 \
+    -e L1_RPC_URL="$L1_DOCKER_RPC_URL" \
+    -e L2_RPC_URL="$L2_DOCKER_RPC_URL" \
+    -e L1_CONTRACTS="$L1_CONTRACTS" \
+    -e L2_CONTRACTS="$L2_CONTRACTS" \
+    -e ENVIRONMENT="$ENVIRONMENT" \
+    tee-avs:latest
+
+log "TEE AVS started successfully."
+log "Container: tee-avs-${ENVIRONMENT}"
+log "Health endpoint: http://localhost:8080/health"
+log "Task endpoint: http://localhost:8080/task"
