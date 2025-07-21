@@ -24,7 +24,13 @@ if [ "$ENVIRONMENT" == "null" ] || [ -z "$ENVIRONMENT" ]; then
     exit 1
 fi
 
-log "Starting TEE AVS for environment: $ENVIRONMENT"
+log "Starting TEE Compose services for environment: $ENVIRONMENT"
+
+# Validate docker-compose.yml exists
+if [ ! -f "docker-compose.yml" ]; then
+    error "docker-compose.yml not found!"
+    exit 1
+fi
 
 # Extract contract addresses from context
 L1_CONTRACTS=$(echo "$CONTEXT" | jq -r '.context.deployed_l1_contracts')
@@ -48,20 +54,25 @@ log "L2 RPC URL: $L2_DOCKER_RPC_URL"
 log "L1 Contracts: $L1_CONTRACTS"
 log "L2 Contracts: $L2_CONTRACTS"
 
-# Run the TEE AVS container
-log "Starting TEE AVS container..."
-docker run -d \
-    --name tee-avs-${ENVIRONMENT} \
-    --rm \
-    -p 8080:8080 \
-    -e L1_RPC_URL="$L1_DOCKER_RPC_URL" \
-    -e L2_RPC_URL="$L2_DOCKER_RPC_URL" \
-    -e L1_CONTRACTS="$L1_CONTRACTS" \
-    -e L2_CONTRACTS="$L2_CONTRACTS" \
-    -e ENVIRONMENT="$ENVIRONMENT" \
-    tee-avs:latest
+# Create .env file for docker-compose
+cat > .env.tee-runtime <<EOF
+L1_RPC_URL=$L1_DOCKER_RPC_URL
+L2_RPC_URL=$L2_DOCKER_RPC_URL
+L1_CONTRACTS=$L1_CONTRACTS
+L2_CONTRACTS=$L2_CONTRACTS
+ENVIRONMENT=$ENVIRONMENT
+EOF
 
-log "TEE AVS started successfully."
-log "Container: tee-avs-${ENVIRONMENT}"
-log "Health endpoint: http://localhost:8080/health"
-log "Task endpoint: http://localhost:8080/task"
+# Start docker-compose services
+log "Starting Docker Compose services..."
+docker compose --env-file .env.tee-runtime -p tee-avs-${ENVIRONMENT} up -d
+
+# Get list of started services
+SERVICES=$(docker compose --env-file .env.tee-runtime -p tee-avs-${ENVIRONMENT} ps --services)
+
+log "TEE Compose services started successfully."
+log "Project: tee-avs-${ENVIRONMENT}"
+log "Services: $SERVICES"
+log ""
+log "To view logs: docker compose -p tee-avs-${ENVIRONMENT} logs -f"
+log "To stop: docker compose -p tee-avs-${ENVIRONMENT} down"

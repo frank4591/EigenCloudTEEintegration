@@ -14,10 +14,10 @@ attestation-reports/
 quotes/
 
 # Foundry/Forge
-contracts/cache/
-contracts/out/
-contracts/outputs/
-contracts/broadcast/
+contracts/cache
+contracts/out
+contracts/outputs
+contracts/broadcast
 
 # Build artifacts
 /bin
