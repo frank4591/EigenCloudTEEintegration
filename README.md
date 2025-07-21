@@ -4,7 +4,7 @@ Deploy Docker Compose applications as a single-operator AVSs running in Trusted 
 
 ## Overview
 
-TEE Compute enables developers to deploy existing Docker Compose applications as AVSs without writing any custom service code. Simply provide your `docker-compose.yml` file and the system handles:
+TEE Compute enables developers to deploy new or existing Docker Compose applications as AVSs without writing any custom service code. Simply provide your `docker-compose.yml` file and the system handles:
 
 - **Cryptographic attestation** of execution in genuine TEE environments
 - **Automatic key generation** for EVM and Solana chains  
@@ -53,7 +53,7 @@ devkit avs devnet
 
 This template provides a Docker Compose-based TEE AVS with:
 
-- **Docker Compose Application**: Your existing application (no code changes needed)
+- **Docker Compose Application**: Your existing application
 - **TEE Guest Agent**: Handles attestation and secure execution
 - **Smart Contracts**: Pre-deployed L1 contracts for AVS registration
 - **Cryptographic Attestation**: Intel TDX quotes proving execution integrity
@@ -66,19 +66,6 @@ This template provides a Docker Compose-based TEE AVS with:
 - **`.env`**: Environment variables (optional)
 
 That's it! All cryptographic keys are automatically generated inside the TEE for maximum security.
-
-### Example Structure
-```
-my-tee-app/
-├── docker-compose.yml     # Your application
-└── .env                  # Environment variables (optional)
-```
-
-### Security Note
-**Never send private keys or mnemonics to the TEE**. All cryptographic material is generated inside the secure enclave and never leaves it. The TEE will provide you with:
-- Public addresses (EVM and Solana) for receiving funds
-- Public encryption key for secure communication
-- Attestation proof that keys were generated inside the TEE
 
 ## Service Types Supported
 
