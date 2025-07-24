@@ -1,0 +1,21 @@
+# Testnet context
+version: 0.0.9
+context:
+    name: "testnet"
+    chains:
+      l1:
+        chain_id: 11155111
+        rpc_url: "https://ethereum-sepolia-rpc.publicnode.com"
+    # Deployment private key - replace with your own
+    deployer_private_key: "REPLACE_WITH_PRIVATE_KEY"
+    # EigenLayer contract addresses
+    eigenlayer:
+      l1:
+        delegation_manager: "0xD4A7E1Bd8015057293f0D0A557088c286942e84b"
+        allocation_manager: "0x42583067658071247ec8CE0A516A58f682002d07"
+        permission_controller: "0x44632dfBdCb6D3E21EF613B0ca8A6A0c618F5a37"
+        strategy_manager: "0x2E3D6c0744b10eb0A4e6F679F71554a39Ec47a5D"
+        key_registrar: ""
+        release_manager: "0x59c8D715DCa616e032B744a753C017c9f3E16bf4"
+    # These will be populated by the deployment scripts
+    deployed_l1_contracts: []

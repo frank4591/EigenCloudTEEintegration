@@ -25,7 +25,6 @@ build/
 .docker-build-tmp
 
 # Config and keystores
-/config
 /keystores
 
 # Dependencies
