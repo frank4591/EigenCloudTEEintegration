@@ -1,0 +1,4 @@
+apis:
+  coordinator: "" # TODO: Replace with testnet coordinator URL once deployed
+contracts:
+  tee_avs_factory: "0xEDf17561FBc8e113F5E4E72C04de1b04C028C097"

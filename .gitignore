@@ -21,6 +21,7 @@ contracts/broadcast
 
 # Build artifacts
 /bin
+build/
 .docker-build-tmp
 
 # Config and keystores

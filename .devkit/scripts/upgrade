@@ -12,7 +12,9 @@ fi
 # source in helper functions
 source "$( dirname "${BASH_SOURCE[0]}" )/helpers/helpers.sh"
 
-log "Starting template upgrade process..."
+log "Starting TEE AVS template upgrade process..."
+
+# Check if original directory has uncommitted changes
 set +e
 cd $originalProjectDir
 if [ -n "$(git status --porcelain)" ]; then
@@ -29,91 +31,64 @@ cd -
 # Get the directory where the script is located
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
-# Navigate to the parent directories to find .devkit
+# Navigate to the parent directories to find project root
 PROJECT_BASE_DIR="$(dirname "$(dirname "$SCRIPT_DIR")")"
 
-# Copy everything from .devkit except for ./contracts
+log "Upgrading TEE AVS template from: $PROJECT_BASE_DIR"
+log "Upgrading project at: $originalProjectDir"
+
+# Copy .devkit directory (excluding contracts which may be customized)
+log "Updating .devkit scripts..."
 for item in "${PROJECT_BASE_DIR}/.devkit/"*; do
   [ "$(basename "$item")" = "contracts" ] && continue
   cp -rfv "$item" "$originalProjectDir/.devkit/"
 done
 
-# Copy the rest of the template
-cp -rfv "${PROJECT_BASE_DIR}/.hourglass" $originalProjectDir
-cp -rfv "${PROJECT_BASE_DIR}/Dockerfile" $originalProjectDir
-cp -rfv "${PROJECT_BASE_DIR}/contracts/" $originalProjectDir/contracts
-
-cd $PROJECT_BASE_DIR/.devkit/contracts
-git_repo=$(git config --get remote.origin.url | tr -d '\n')
-git_ref=$(git rev-parse HEAD | tr -d '\n')
-cd -
-
-migratedContracts=""
-
-# -----------------------------------------------------------------------------
-# In order for forge to play nice with things, .devkit/contracts needs to
-# remain as a proper git submodule. Until this logic was added, it was not
-# a submodule, but just a simple directory. This caused some funky behavior
-# like requiring the end-user to commit and track everything in .devkit/contracts
-# which is not ideal nor necessary anymore. In fact, the user shouldnt be modifying
-# anything in .devkit/contracts at all.
-# -----------------------------------------------------------------------------
-# first check to see if the .devkit/contracts directory is already a submodule
-if ! git -C "$originalProjectDir" ls-tree -r HEAD | grep -q "160000.*\.devkit/contracts$"; then
-    log "Contracts directory is not a submodule, making it one"
-
-    cd $originalProjectDir
-    if [[ -d ".devkit/contracts" ]]; then
-        log "Moving existing .devkit/contracts to .oldcontracts"
-        cp -r $originalProjectDir/.devkit/contracts $originalProjectDir/.oldcontracts
-
-        log "Removing existing .devkit/contracts directory from git cache"
-        rm -rf .devkit/contracts
-        git rm -rf --cached .devkit/contracts
-        git commit -m "fix: remove improperly added .devkit/contracts directory"
-    else
-        log "No existing .devkit/contracts found, creating new submodule"
-    fi
-
-    log "repo url: $git_repo"
-    log "repo ref: $git_ref"
-
-    if [[ ! -d ".devkit/contracts" ]]; then
-        log "Creating .devkit/contracts directory"
-    fi
-
-    log "Adding .devkit/contracts as a submodule..."
-    git submodule add --force $git_repo .devkit/contracts
-
-    migratedContracts="1"
-
-    # cleanup
-    rm -rf $originalProjectDir/.oldcontracts || true
+# Copy .compute-tee directory (TEE-specific configuration)
+log "Updating .compute-tee configuration..."
+if [ -d "${PROJECT_BASE_DIR}/.compute-tee" ]; then
+    cp -rfv "${PROJECT_BASE_DIR}/.compute-tee" $originalProjectDir
 fi
 
-log "Updating contracts submodule to desired commit..."
-cd $originalProjectDir/.devkit/contracts
-git fetch origin $git_ref
-git checkout $git_ref
+# Copy template files
+log "Updating template files..."
+if [ -f "${PROJECT_BASE_DIR}/docker-compose.yml" ]; then
+    cp -rfv "${PROJECT_BASE_DIR}/docker-compose.yml" $originalProjectDir
+fi
+
+if [ -f "${PROJECT_BASE_DIR}/.env.public" ]; then
+    cp -rfv "${PROJECT_BASE_DIR}/.env.public" $originalProjectDir
+fi
+
+if [ -f "${PROJECT_BASE_DIR}/.env.private" ]; then
+    cp -rfv "${PROJECT_BASE_DIR}/.env.private" $originalProjectDir
+fi
+
+# Update contracts directory (but preserve any custom contracts)
+log "Updating contracts directory..."
+if [ -d "${PROJECT_BASE_DIR}/contracts" ]; then
+    # Create backup if user has custom contracts
+    if [ -d "$originalProjectDir/contracts" ]; then
+        log "Backing up existing contracts to contracts.backup..."
+        cp -r "$originalProjectDir/contracts" "$originalProjectDir/contracts.backup"
+    fi
+    
+    cp -rfv "${PROJECT_BASE_DIR}/contracts/" $originalProjectDir/contracts
+    
+    # Remind user to check their custom contracts
+    if [ -d "$originalProjectDir/contracts.backup" ]; then
+        log "WARNING: Your custom contracts have been backed up to contracts.backup/"
+        log "Please review the new contracts/ directory and merge any custom changes."
+    fi
+fi
 
 cd $originalProjectDir
 
-log "Updating submodules..."
-
-# update submodules inside .devkit/contracts
-git -C .devkit/contracts submodule update --init --recursive
-
-# update all submodules at root except for .devkit/contracts
-for sub in $(git config --file .gitmodules --get-regexp path | awk '{print $2}' | grep -v '.devkit/contracts'); do
-    git submodule update --init "$sub"
-done
-
-log "Upgrade complete!"
-
-if [[ -n "$migratedContracts" ]]; then
-    log "Successfully migrated your .devkit/contracts to a submodule."
-    log "Please run 'git add .devkit/contracts' to stage the changes."
-fi
-
-
-
+log "TEE AVS template upgrade completed successfully!"
+log ""
+log "Next steps:"
+log "1. Review any changes to docker-compose.yml"
+log "2. Check .compute-tee/context/devnet.yaml for new configuration options"
+log "3. If you had custom contracts, review contracts.backup/ and merge changes"
+log "4. Test your template with: devkit avs build"
+log "5. Commit the upgrade: git add . && git commit -m 'Upgrade TEE AVS template'"

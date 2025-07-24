@@ -17,7 +17,7 @@ TEE Compute enables developers to deploy new or existing Docker Compose applicat
 
 ```bash
 # Create a new TEE service project
-devkit avs create MyTEEApp --template-url https://github.com/Layr-Labs/tee-avs-template
+devkit avs create MyTEEApp --template-url=https://github.com/Layr-Labs/tee-avs-template
 
 # Publish your compose file
 devkit avs publish --context=testnet
@@ -30,7 +30,7 @@ devkit avs deploy --context=testnet
 
 ```bash
 # Initialize existing project as TEE service
-devkit avs init --template-url https://github.com/Layr-Labs/tee-avs-template
+devkit avs init --template-url=https://github.com/Layr-Labs/tee-avs-template
 
 # Publish your compose file
 devkit avs publish --context=testnet

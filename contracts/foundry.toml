@@ -4,10 +4,11 @@ out = "out"
 libs = ["lib"]
 test = "test"
 cache_path = "cache"
+include_paths = ["../.devkit/compute-tee/contracts"]
 
 remappings = [
-    "forge-std/=lib/forge-std/src/",
-    "@compute-tee/=../.devkit/compute-tee/contracts/",
+    "forge-std/=../.devkit/compute-tee/contracts/lib/forge-std/src/",
+    "@eigenlayer-contracts/=../.devkit/compute-tee/contracts/lib/eigenlayer-middleware/lib/eigenlayer-contracts/",
     "@project/=src/"
 ]
 

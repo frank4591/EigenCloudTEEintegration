@@ -275,33 +275,178 @@ install_yq_binary() {
     log_success "yq installed successfully"
 }
 
+# Function to install age binary
+install_age_binary() {
+    if command -v age &>/dev/null; then
+        log_info "age is already installed"
+        return
+    fi
+
+    log_info "Installing age encryption tool..."
+
+    # Detect architecture
+    ARCH=$(uname -m)
+    case $ARCH in
+        x86_64)
+            ARCH_SUFFIX="amd64"
+            ;;
+        aarch64|arm64)
+            ARCH_SUFFIX="arm64"
+            ;;
+        *)
+            log_error "Unsupported architecture: $ARCH"
+            return 1
+            ;;
+    esac
+
+    # Detect OS
+    OS=$(uname -s | tr '[:upper:]' '[:lower:]')
+    case $OS in
+        linux)
+            BINARY_OS="linux"
+            ;;
+        darwin)
+            BINARY_OS="darwin"
+            ;;
+        *)
+            log_error "Unsupported OS: $OS"
+            return 1
+            ;;
+    esac
+
+    # Download and install from pre-built binaries
+    DOWNLOAD_URL="https://dl.filippo.io/age/latest?for=${BINARY_OS}/${ARCH_SUFFIX}"
+    TEMP_DIR=$(mktemp -d)
+    ARCHIVE_FILE="$TEMP_DIR/age.tar.gz"
+
+    log_info "Downloading age from $DOWNLOAD_URL..."
+    curl -L -o "$ARCHIVE_FILE" "$DOWNLOAD_URL"
+
+    # Extract the archive
+    tar -xzf "$ARCHIVE_FILE" -C "$TEMP_DIR"
+
+    # Find the age binary and install it
+    find "$TEMP_DIR" -name "age" -type f -executable | head -1 | while read -r AGE_BINARY; do
+        $SUDO cp "$AGE_BINARY" /usr/local/bin/age
+        $SUDO chmod +x /usr/local/bin/age
+    done
+
+    # Also install age-keygen if available
+    find "$TEMP_DIR" -name "age-keygen" -type f -executable | head -1 | while read -r KEYGEN_BINARY; do
+        $SUDO cp "$KEYGEN_BINARY" /usr/local/bin/age-keygen
+        $SUDO chmod +x /usr/local/bin/age-keygen
+    done
+
+    # Clean up
+    rm -rf "$TEMP_DIR"
+
+    # Add to PATH
+    add_to_path "/usr/local/bin"
+
+    log_success "age installed successfully"
+}
+
+# Function to install oras binary
+install_oras_binary() {
+    if command -v oras &>/dev/null; then
+        log_info "oras is already installed"
+        return
+    fi
+
+    log_info "Installing oras (OCI Registry As Storage)..."
+
+    # Detect architecture
+    ARCH=$(uname -m)
+    case $ARCH in
+        x86_64)
+            ARCH_SUFFIX="amd64"
+            ;;
+        aarch64|arm64)
+            ARCH_SUFFIX="arm64"
+            ;;
+        *)
+            log_error "Unsupported architecture: $ARCH"
+            return 1
+            ;;
+    esac
+
+    # Detect OS
+    OS=$(uname -s | tr '[:upper:]' '[:lower:]')
+    case $OS in
+        linux)
+            BINARY_OS="linux"
+            ;;
+        darwin)
+            BINARY_OS="darwin"
+            ;;
+        *)
+            log_error "Unsupported OS: $OS"
+            return 1
+            ;;
+    esac
+
+    # Get latest version from GitHub API
+    LATEST_VERSION=$(curl -s https://api.github.com/repos/oras-project/oras/releases/latest | jq -r .tag_name | sed 's/^v//')
+    
+    # Download and install from pre-built binaries
+    DOWNLOAD_URL="https://github.com/oras-project/oras/releases/download/v${LATEST_VERSION}/oras_${LATEST_VERSION}_${BINARY_OS}_${ARCH_SUFFIX}.tar.gz"
+    TEMP_DIR=$(mktemp -d)
+    ARCHIVE_FILE="$TEMP_DIR/oras.tar.gz"
+
+    log_info "Downloading oras v${LATEST_VERSION} from $DOWNLOAD_URL..."
+    curl -L -o "$ARCHIVE_FILE" "$DOWNLOAD_URL"
+
+    # Extract the archive
+    tar -xzf "$ARCHIVE_FILE" -C "$TEMP_DIR"
+
+    # Install the binary
+    $SUDO cp "$TEMP_DIR/oras" /usr/local/bin/oras
+    $SUDO chmod +x /usr/local/bin/oras
+
+    # Clean up
+    rm -rf "$TEMP_DIR"
+
+    # Add to PATH
+    add_to_path "/usr/local/bin"
+
+    log_success "oras installed successfully"
+}
+
 # Install dependencies based on platform
 if [[ "$PLATFORM" == "macos" ]]; then
     install_homebrew
     install_with_brew coreutils
     install_with_brew realpath
     install_with_brew make
+    install_with_brew curl
     install_with_brew jq
     install_with_brew yq
+    install_with_brew age
+    install_with_brew oras
     install_foundry
     install_docker_macos
 elif [[ "$PLATFORM" == "linux" ]]; then
     if [[ "$LINUX_FLAVOR" == "debian" ]]; then
         install_with_apt apt-utils
+        install_with_apt curl
         install_with_apt jq
         install_with_apt make
         install_with_apt iproute2
         install_with_apt coreutils realpath
         install_yq_binary
+        install_age_binary
+        install_oras_binary
         install_foundry
         install_docker
     else
         log_warning "Unsupported Linux distribution. Please install dependencies manually:"
+        log_warning "- curl"
         log_warning "- jq"
         log_warning "- yq"
         log_warning "- make"
         log_warning "- iproute"
         log_warning "- realpath (from coreutils)"
+        log_warning "- age"
         log_warning "- forge (from Foundry)"
         log_warning "- docker"
     fi
@@ -316,7 +461,7 @@ log_info "Running dependency checks..."
 
 # Check if all dependencies are installed properly
 MISSING_DEPS=()
-for cmd in jq yq make realpath forge docker; do
+for cmd in curl jq yq make realpath age oras forge docker; do
     if ! command -v "$cmd" >/dev/null 2>&1; then
         MISSING_DEPS+=("$cmd")
     fi

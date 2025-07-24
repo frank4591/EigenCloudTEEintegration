@@ -32,43 +32,23 @@ if [ ! -f "docker-compose.yml" ]; then
     exit 1
 fi
 
-# Extract contract addresses from context
-L1_CONTRACTS=$(echo "$CONTEXT" | jq -r '.context.deployed_l1_contracts')
-L2_CONTRACTS=$(echo "$CONTEXT" | jq -r '.context.deployed_l2_contracts')
-
-if [ "$L1_CONTRACTS" == "null" ] || [ -z "$L1_CONTRACTS" ] || [ "$L2_CONTRACTS" == "null" ] || [ -z "$L2_CONTRACTS" ]; then
-    log "Error: Need to deploy contracts. Please run 'devkit avs devnet start'"
+# Validate .env files exist
+if [ ! -f ".env.public" ]; then
+    error ".env.public not found!"
     exit 1
 fi
 
-# Extract RPC URLs
-L1_RPC_URL=$(echo "$CONTEXT" | jq -r '.context.chains.l1.rpc_url')
-L2_RPC_URL=$(echo "$CONTEXT" | jq -r '.context.chains.l2.rpc_url')
+if [ ! -f ".env.private" ]; then
+    error ".env.private not found!"
+    exit 1
+fi
 
-# Ensure Docker can access the RPC URLs
-L1_DOCKER_RPC_URL=$(ensureDockerHost "$L1_RPC_URL")
-L2_DOCKER_RPC_URL=$(ensureDockerHost "$L2_RPC_URL")
-
-log "L1 RPC URL: $L1_DOCKER_RPC_URL"
-log "L2 RPC URL: $L2_DOCKER_RPC_URL"
-log "L1 Contracts: $L1_CONTRACTS"
-log "L2 Contracts: $L2_CONTRACTS"
-
-# Create .env file for docker-compose
-cat > .env.tee-runtime <<EOF
-L1_RPC_URL=$L1_DOCKER_RPC_URL
-L2_RPC_URL=$L2_DOCKER_RPC_URL
-L1_CONTRACTS=$L1_CONTRACTS
-L2_CONTRACTS=$L2_CONTRACTS
-ENVIRONMENT=$ENVIRONMENT
-EOF
-
-# Start docker-compose services
+# Start docker-compose services using both env files
 log "Starting Docker Compose services..."
-docker compose --env-file .env.tee-runtime -p tee-avs-${ENVIRONMENT} up -d
+docker compose --env-file .env.public --env-file .env.private -p tee-avs-${ENVIRONMENT} up -d
 
 # Get list of started services
-SERVICES=$(docker compose --env-file .env.tee-runtime -p tee-avs-${ENVIRONMENT} ps --services)
+SERVICES=$(docker compose --env-file .env.public --env-file .env.private -p tee-avs-${ENVIRONMENT} ps --services)
 
 log "TEE Compose services started successfully."
 log "Project: tee-avs-${ENVIRONMENT}"
