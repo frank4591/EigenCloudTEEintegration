@@ -7,6 +7,7 @@ source "$( dirname "${BASH_SOURCE[0]}" )/helpers/helpers.sh"
 VERSION=""
 REGISTRY=""
 IMAGE=""
+ORIGINAL_IMAGE_ID=""
 
 while [[ $# -gt 0 ]]; do
   case $1 in
@@ -20,6 +21,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --image)
       IMAGE="$2"
+      shift 2
+      ;;
+    --original-image-id)
+      ORIGINAL_IMAGE_ID="$2"
       shift 2
       ;;
     *)
@@ -51,8 +56,9 @@ if [ ! -d "$BUILD_DIR" ]; then
 fi
 
 # Get the latest artifact tag from the build directory
-LATEST_TAG=$(oras manifest ls --oci-layout "$BUILD_DIR" 2>/dev/null | sort -r | head -n1)
-if [ -z "$LATEST_TAG" ]; then
+# Parse the index.json to find the latest manifest by creation time
+LATEST_TAG=$(jq -r '.manifests | sort_by(.annotations."org.opencontainers.image.created") | reverse | .[0].annotations."org.opencontainers.image.ref.name"' "$BUILD_DIR/index.json" 2>/dev/null)
+if [ -z "$LATEST_TAG" ] || [ "$LATEST_TAG" = "null" ]; then
   echo "Error: No artifacts found in $BUILD_DIR. Run build script first." >&2
   exit 1
 fi
@@ -69,20 +75,23 @@ fi
 log "Deploying artifact to: $DEST_REF"
 
 # Copy the artifact from OCI layout to the target registry
-oras copy --from-oci-layout "${BUILD_DIR}:${LATEST_TAG}" "$DEST_REF"
+oras copy --from-oci-layout "${BUILD_DIR}:${LATEST_TAG}" "$DEST_REF" >&2
 
 # Get the manifest digest of the deployed artifact
 ARTIFACT_DIGEST=$(oras manifest fetch "$DEST_REF" --descriptor 2>/dev/null | jq -r '.digest')
 
-# Create simple JSON output for the deployed artifact
+# Create operator set mapping JSON output expected by Devkit
+# Format: {"0": [{"digest": "sha256:...", "registry": "registry"}]}
 RESULT=$(jq -n \
-  --arg image "$DEST_REF" \
   --arg digest "$ARTIFACT_DIGEST" \
-  --arg version "$VERSION" \
+  --arg registry "$REGISTRY" \
   '{
-    image: $image,
-    digest: $digest,
-    version: $version
+    "0": [
+      {
+        digest: $digest,
+        registry: $registry
+      }
+    ]
   }')
 
 echo "$RESULT"
