@@ -11,9 +11,17 @@ Deploy Docker Compose apps as single-operator AVSs in Trusted Execution Environm
 
 ## Quick Start
 
+### Prerequisites:
+Install Devkit CLI:
+```bash
+curl -fsSL https://raw.githubusercontent.com/Layr-Labs/devkit-cli/tee-mvp/install-devkit.sh | bash
+```
+
+> **⚠️ Note:** Exact version required - use the installation script above.
+
 ### 1. Create Project
 ```bash
-devkit avs create my-app --template-url=https://github.com/Layr-Labs/tee-avs-template
+devkit avs create --template-url=https://github.com/Layr-Labs/tee-avs-template --template-version=master my-app
 ```
 
 ### 2. Configure
@@ -22,6 +30,9 @@ devkit avs create my-app --template-url=https://github.com/Layr-Labs/tee-avs-tem
 - Add private vars to `.env.private` (encrypted on build)
 
 ### 3. Deploy Contract
+
+> **⚠️ Important:** You must populate a deployer private key in `[project]/config/contexts/testnet.yaml` prior to running this step. The deployer should have ETH for gas on the Sepolia testnet.
+
 Creates TEE instance and generates encryption keys:
 ```bash
 devkit avs deploy contracts l1 --context=testnet --skip-setup
