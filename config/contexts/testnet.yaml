@@ -19,5 +19,12 @@ context:
       release_manager: "0x59c8D715DCa616e032B744a753C017c9f3E16bf4"
   operators:
     - address: "0x728db3Fcc06f4a63bf76A5acfE7c24AE749e54E9"
-  # These will be populated by the deployment scripts
+  # Populated by `devkit avs deploy contracts l1 --context=testnet`
+  avs:
+    address: ""
+    registrar_address: ""
   deployed_l1_contracts: []
+  # Populated by `devkit avs build --context=testnet`
+  artifact:
+    artifactId: ""
+    component: ""

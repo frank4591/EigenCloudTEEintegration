@@ -234,16 +234,25 @@ else
 fi
 
 # Process deployment output files
-OUTPUT_DIR="script/${ENVIRONMENT}/output"
+OUTPUT_DIR="script/output/${ENVIRONMENT}"
 deployed_contracts='[]'
 
 # Define output file paths
-AVS_OUTPUT_FILE="${OUTPUT_DIR}/create_avs_output.json"
+AVS_OUTPUT_FILE="${OUTPUT_DIR}/deploy_avs_l1_output.json"
 CUSTOM_CONTRACTS_L1_FILE="${OUTPUT_DIR}/deploy_custom_contracts_l1_output.json"
+
+# Initialize AVS addresses
+avs_address=""
+registrar_address=""
 
 # Process the AVS output file if it exists
 if [ -f "$AVS_OUTPUT_FILE" ]; then
     process_output_file "$AVS_OUTPUT_FILE" "AVS Creation"
+    
+    # Extract AVS registrar address from the AVS output file
+    registrar_address=$(jq -r '.addresses.teeAVSRegistrar // empty' "$AVS_OUTPUT_FILE")
+    # The AVS address is the same as the registrar address in this implementation
+    avs_address="$registrar_address"
 fi
 
 # Process the custom contracts L1 output file if it exists
@@ -251,8 +260,23 @@ if [ "$HAS_ADDITIONAL_L1_CONTRACTS" == "true" ] && [ -f "$CUSTOM_CONTRACTS_L1_FI
     process_output_file "$CUSTOM_CONTRACTS_L1_FILE" "Custom L1 Contracts"
 fi
 
-# Create the final JSON structure with deployed_contracts key
-RESULT=$(jq -n --argjson contracts "$deployed_contracts" '{ deployed_l1_contracts: $contracts }')
+# Create the final JSON structure with both avs object and deployed_l1_contracts array
+if [ -n "$avs_address" ] && [ -n "$registrar_address" ]; then
+    RESULT=$(jq -n \
+        --arg avs_addr "$avs_address" \
+        --arg reg_addr "$registrar_address" \
+        --argjson contracts "$deployed_contracts" \
+        '{
+            avs: {
+                address: $avs_addr,
+                registrar_address: $reg_addr
+            },
+            deployed_l1_contracts: $contracts
+        }')
+else
+    # Fallback if AVS addresses are not found
+    RESULT=$(jq -n --argjson contracts "$deployed_contracts" '{ deployed_l1_contracts: $contracts }')
+fi
 
 # Print the combined JSON result - this is the ONLY stdout output
 echo "$RESULT" | jq -c . 

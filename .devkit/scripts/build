@@ -52,6 +52,8 @@ if [ "$DEFAULT_REGISTRY" = "https://index.docker.io/v1/" ]; then
     DEFAULT_REGISTRY="docker.io"
 fi
 
+log "Build complete! Artifact: $ARTIFACT_REF"
+
 # Create and output the JSON structure
 RESULT=$(jq -n \
     --arg component "compose" \
@@ -59,7 +61,7 @@ RESULT=$(jq -n \
     --arg digest "" \
     --arg registry "$DEFAULT_REGISTRY" \
     '{
-        artifacts: {
+        artifact: {
             component: $component,
             artifactId: $artifactId,
             digest: $digest,
@@ -69,5 +71,3 @@ RESULT=$(jq -n \
 
 # Print the JSON to stdout
 echo "$RESULT" | jq -c .
-
-log "Build complete! Artifact: $ARTIFACT_REF"
