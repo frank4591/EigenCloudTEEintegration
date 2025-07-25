@@ -40,11 +40,6 @@ if [ -z "$VERSION" ]; then
   exit 1
 fi
 
-if [ -z "$IMAGE" ]; then
-  echo "Error: --image is required" >&2
-  exit 1
-fi
-
 # Check for required tools
 ensureOras
 
@@ -67,8 +62,12 @@ log "Found latest build artifact: $LATEST_TAG"
 
 # Construct destination reference
 if [ -n "$REGISTRY" ]; then
-  DEST_REF="${REGISTRY}/${IMAGE}:${VERSION}"
+  DEST_REF="${REGISTRY}:${VERSION}"
 else
+  if [ -z "$IMAGE" ]; then
+    echo "Error: --image is required" >&2
+    exit 1
+  fi
   DEST_REF="${IMAGE}:${VERSION}"
 fi
 
