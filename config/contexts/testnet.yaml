@@ -7,7 +7,7 @@ context:
       chain_id: 11155111
       rpc_url: "https://ethereum-sepolia-rpc.publicnode.com"
   # Deployment private key - replace with your own
-  deployer_private_key: "REPLACE_WITH_PRIVATE_KEY"
+  deployer_private_key: "REPLACE_WITH_DEPLOYER_PRIVATE_KEY"
   # EigenLayer contract addresses
   eigenlayer:
     l1:
@@ -23,6 +23,8 @@ context:
   avs:
     address: ""
     registrar_address: ""
+    # If not provided, the deployer private key will be used
+    avs_admin_private_key: ""
   deployed_l1_contracts: []
   # Populated by `devkit avs build --context=testnet`
   artifact:

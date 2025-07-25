@@ -195,9 +195,16 @@ if [ "$ENVIRONMENT" == "devnet" ]; then
     fi
 fi
 
+# Check if avs_admin_private_key is empty and set it to deployer key if needed
+PRIVATE_KEY_AVS_ADMIN=$(echo "$CONTEXT" | jq -r '.context.avs.avs_admin_private_key // ""')
+if [ -z "$PRIVATE_KEY_AVS_ADMIN" ] || [ "$PRIVATE_KEY_AVS_ADMIN" = "null" ]; then
+    PRIVATE_KEY_AVS_ADMIN="$PRIVATE_KEY_DEPLOYER"
+fi
+
 # Deploy AVS using create-avs make target
 log "Creating AVS..."
 PRIVATE_KEY_DEPLOYER="${PRIVATE_KEY_DEPLOYER}" \
+    PRIVATE_KEY_AVS_ADMIN="${PRIVATE_KEY_AVS_ADMIN}" \
     RPC_URL="${L1_RPC_URL}" \
     ENVIRONMENT="${ENVIRONMENT}" \
     METADATA_URI="https://example.com/metadata" \
@@ -265,11 +272,13 @@ if [ -n "$avs_address" ] && [ -n "$registrar_address" ]; then
     RESULT=$(jq -n \
         --arg avs_addr "$avs_address" \
         --arg reg_addr "$registrar_address" \
+        --arg admin_key "$PRIVATE_KEY_AVS_ADMIN" \
         --argjson contracts "$deployed_contracts" \
         '{
             avs: {
                 address: $avs_addr,
-                registrar_address: $reg_addr
+                registrar_address: $reg_addr,
+                avs_admin_private_key: $admin_key
             },
             deployed_l1_contracts: $contracts
         }')
