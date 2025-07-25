@@ -76,6 +76,11 @@ ENVIRONMENT=$(echo "$CONTEXT" | jq -r '.context.name')
 L2_RPC_URL=$(echo "$CONTEXT" | jq -r '.context.chains.l2.rpc_url')
 PRIVATE_KEY_DEPLOYER=$(echo "$CONTEXT" | jq -r '.context.deployer_private_key')
 
+# Add 0x prefix to private key if missing
+if [[ "$PRIVATE_KEY_DEPLOYER" != 0x* ]]; then
+    PRIVATE_KEY_DEPLOYER="0x$PRIVATE_KEY_DEPLOYER"
+fi
+
 # Function to validate required field
 validate_required_field() {
     local value=$1

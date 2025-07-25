@@ -82,6 +82,11 @@ PERMISSION_CONTROLLER_ADDRESS=$(echo "$CONTEXT" | jq -r '.context.eigenlayer.l1.
 KEY_REGISTRAR_ADDRESS=$(echo "$CONTEXT" | jq -r '.context.eigenlayer.l1.key_registrar')
 RELEASE_MANAGER_ADDRESS=$(echo "$CONTEXT" | jq -r '.context.eigenlayer.l1.release_manager')
 
+# Add 0x prefix to private key if missing
+if [[ "$PRIVATE_KEY_DEPLOYER" != 0x* ]]; then
+    PRIVATE_KEY_DEPLOYER="0x$PRIVATE_KEY_DEPLOYER"
+fi
+
 # Function to validate required field
 validate_required_field() {
     local value=$1

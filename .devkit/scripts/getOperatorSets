@@ -4,27 +4,16 @@ set -e
 # source in helper functions
 source "$( dirname "${BASH_SOURCE[0]}" )/helpers/helpers.sh"
 
+# Return hardcoded JSON
+RESULT='{
+  "operator_sets": [
+    {
+      "operator_set_id": "0",
+      "curve_type": "ECDSA", 
+      "strategies": []
+    }
+  ]
+}'
 
-# Check if context parameter is provided
-if [ -z "$1" ]; then
-    log "Error: Missing context parameter"
-    log "Usage: ./getOperatorSets '{\"version\":\"0.0.1\",\"context\":{...}}'"
-    exit 1
-fi
-
-# Parse the JSON context
-CONTEXT="$1"
-
-# Check for required tools
-ensureJq
-ensureYq
-
-# Extract environment from context
-ENVIRONMENT=$(echo "$CONTEXT" | jq -r '.context.name')
-
-if [ "$ENVIRONMENT" == "null" ] || [ -z "$ENVIRONMENT" ]; then
-    log "Error: Missing name (environment) in context"
-    exit 1
-fi
-
-# TODO
+# Print the hardcoded JSON to stdout
+echo "$RESULT" | jq -c . 
