@@ -70,8 +70,22 @@ fi
 # Normalize AVS address to lowercase for comparison
 AVS_ADDRESS_LOWER=$(echo "$AVS_ADDRESS" | tr '[:upper:]' '[:lower:]')
 
+# Read coordinator API from compute-tee context file
+TEE_CONTEXT_FILE=".compute-tee/context/${CONTEXT}.yaml"
+if [[ ! -f "$TEE_CONTEXT_FILE" ]]; then
+    echo "Error: TEE context file not found: $TEE_CONTEXT_FILE" >&2
+    exit 1
+fi
+
+# Extract coordinator API URL
+COORDINATOR_API=$(yq eval '.apis.coordinator // ""' "$TEE_CONTEXT_FILE" 2>/dev/null)
+if [[ -z "$COORDINATOR_API" ]]; then
+    echo "Error: apis.coordinator not found in $TEE_CONTEXT_FILE" >&2
+    exit 1
+fi
+
 # Call the API endpoint
-API_URL="http://34.23.2.14:8080/instances"
+API_URL="${COORDINATOR_API}/instances"
 RESPONSE=$(curl -s "$API_URL")
 
 # Check if curl was successful
