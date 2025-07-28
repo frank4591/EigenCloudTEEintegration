@@ -60,6 +60,39 @@ devkit avs devnet start
 devkit avs run
 ```
 
+## Managing TEE Instances
+
+Use these commands to monitor and manage your deployed TEE instances:
+
+### View Instance Information
+```bash
+# Show detailed information about your TEE instance
+make instance/describe
+
+# Use a different context (default: testnet)
+make instance/describe CONTEXT=mainnet
+```
+
+This displays:
+- Instance ID, name, and status
+- Machine type and zone
+- Public IP address
+- AVS and admin addresses
+- Creation timestamp
+
+### View Instance Logs
+```bash
+# Stream logs from your running TEE instance
+make instance/logs
+
+# Use a different context
+make instance/logs CONTEXT=mainnet
+```
+
+This fetches real-time logs from your TEE instance's guest agent.
+
+**Note**: For local development (`CONTEXT=devnet`), these commands show Docker container information and logs instead.
+
 ## Architecture
 
 - **Docker Compose Application**: Your existing application

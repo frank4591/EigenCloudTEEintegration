@@ -67,9 +67,6 @@ if [[ -z "$AVS_ADDRESS" ]]; then
     exit 1
 fi
 
-# Normalize AVS address to lowercase for comparison
-AVS_ADDRESS_LOWER=$(echo "$AVS_ADDRESS" | tr '[:upper:]' '[:lower:]')
-
 # Read coordinator API from compute-tee context file
 TEE_CONTEXT_FILE=".compute-tee/context/${CONTEXT}.yaml"
 if [[ ! -f "$TEE_CONTEXT_FILE" ]]; then
@@ -84,8 +81,8 @@ if [[ -z "$COORDINATOR_API" ]]; then
     exit 1
 fi
 
-# Call the API endpoint
-API_URL="${COORDINATOR_API}/instances"
+# Call the API endpoint for specific AVS instance
+API_URL="${COORDINATOR_API}/instances/avs/${AVS_ADDRESS}"
 RESPONSE=$(curl -s "$API_URL")
 
 # Check if curl was successful
@@ -94,11 +91,12 @@ if [[ $? -ne 0 ]]; then
     exit 1
 fi
 
-# Parse the response and find matching instance
-INSTANCE_DATA=$(echo "$RESPONSE" | jq -r --arg avs "$AVS_ADDRESS_LOWER" '
-    .instances[] | 
-    select(.metadata."avs-address" | ascii_downcase == $avs)
-')
+# Check if we got an error response
+if echo "$RESPONSE" | jq -e '.error' >/dev/null 2>&1; then
+    INSTANCE_DATA=""
+else
+    INSTANCE_DATA="$RESPONSE"
+fi
 
 # Check if instance was found
 if [[ -z "$INSTANCE_DATA" ]]; then

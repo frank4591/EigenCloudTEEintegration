@@ -20,7 +20,7 @@ instance/describe:
 
 # Get service logs of deployed compute tee instance
 instance/logs:
-	./.compute-tee/scripts/logs.sh
+	./.compute-tee/scripts/logs.sh $(CONTEXT)
 
 help:
 	@echo "Available targets:"
