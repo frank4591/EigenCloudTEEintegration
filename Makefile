@@ -12,11 +12,15 @@
 CONTEXT ?= testnet
 
 # Declare phony targets
-.PHONY: instance/describe instance/logs help
+.PHONY: instance/describe instance/keys instance/logs help
 
 # Get detailed information and metadata about deployed compute tee instance
 instance/describe:
 	./.compute-tee/scripts/describe.sh $(CONTEXT)
+
+# Get keys of deployed compute tee instance
+instance/keys:
+	./.compute-tee/scripts/keys.sh $(CONTEXT)
 
 # Get service logs of deployed compute tee instance
 instance/logs:
@@ -25,5 +29,6 @@ instance/logs:
 help:
 	@echo "Available targets:"
 	@echo "  instance/describe: Get detailed information and metadata about deployed compute tee instance"
+	@echo "  instance/keys: Get keys of deployed compute tee instance"
 	@echo "  instance/logs: Get service logs of deployed compute tee instance"
 	@echo "  help: Show this help message"
