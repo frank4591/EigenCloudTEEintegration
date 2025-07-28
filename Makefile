@@ -1,0 +1,29 @@
+# -----------------------------------------------------------------------------
+# This Makefile provides utilities for managing TEE AVS instances.
+#
+# It contains targets for:
+# - Retrieving instance information and metadata
+# - Fetching instance logs
+#
+# Default context is 'testnet'. Override with: make <target> CONTEXT=<context>
+# -----------------------------------------------------------------------------
+
+# Default context for instance operations
+CONTEXT ?= testnet
+
+# Declare phony targets
+.PHONY: instance/describe instance/logs help
+
+# Get detailed information and metadata about deployed compute tee instance
+instance/describe:
+	./.compute-tee/scripts/describe.sh $(CONTEXT)
+
+# Get service logs of deployed compute tee instance
+instance/logs:
+	./.compute-tee/scripts/logs.sh
+
+help:
+	@echo "Available targets:"
+	@echo "  instance/describe: Get detailed information and metadata about deployed compute tee instance"
+	@echo "  instance/logs: Get service logs of deployed compute tee instance"
+	@echo "  help: Show this help message"
