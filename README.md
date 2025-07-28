@@ -45,7 +45,6 @@ devkit avs build --context=testnet
 
 # Deploy to TEE
 devkit avs release publish \
-  --upgrade-by-time=[future_unix_timestamp] \
   --context=testnet \
   --registry=docker.io/[username]/[app-name]
 ```
