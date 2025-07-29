@@ -71,13 +71,13 @@ Copy the contract address from `contracts/outputs/testnet/deploy_randomness_beac
 
 Add your `ALCHEMY_API_KEY` to `.env.private`.
 ```bash
-# Build your app
+# Build your app (compose + env files)
 devkit avs build --context=testnet
 
-# Deploy to TEE
+# Deploy to TEE by publishing artifacts to your docker registry
 devkit avs release publish \
 --context=testnet \
---registry=docker.io/[username]/[app-name]
+--registry=docker.io/[your_username]/randomness-beacon
 ```
 
 Watch it work:
