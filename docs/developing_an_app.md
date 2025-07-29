@@ -78,9 +78,17 @@ devkit avs release publish \
 
 ### Testing
 
-You can use `docker-compose.local.yml` as an example for a local build docker compose to run locally.
+Test your application locally before deploying to TEE environments. The `docker-compose.local.yml` file provides a template for local development with the same environment structure as production.
 
-# TODO: Command for local run
+```bash
+devkit avs run
+```
+
+This command:
+- Runs `docker-compose.local.yml` by default
+- Loads the `MNEMONIC` from `mnemonic.txt` (generated during project initialization)
+- Loads both `.env.public` and `.env.private` files
+- To use a different compose file: `export COMPOSE_FILE=docker-compose.yml`
 
 ## Next Steps
 
