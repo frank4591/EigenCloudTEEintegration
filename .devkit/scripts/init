@@ -483,4 +483,11 @@ rm -rf contracts/.git || true
 cat .devkit/templateGitignore >>.gitignore
 rm .devkit/templateGitignore
 
+# Generate mnemonic if it doesn't exist
+MNEMONIC_FILE="mnemonic.txt"
+if [ ! -f "$MNEMONIC_FILE" ]; then
+    log_info "Generating secure mnemonic..."
+    "$( dirname "${BASH_SOURCE[0]}" )/generate-mnemonic"
+fi
+
 log_info "Initialization complete. You can now run the other scripts in .devkit/scripts/"
