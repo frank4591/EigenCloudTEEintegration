@@ -92,7 +92,7 @@ log "Starting Docker Compose services..."
 MNEMONIC="$MNEMONIC" docker compose -f "${COMPOSE_FILE}" --env-file .env.public --env-file .env.private -p tee-avs-${ENVIRONMENT} up -d
 
 # Get list of started services
-SERVICES=$(docker compose -f "${COMPOSE_FILE}" --env-file .env.public --env-file .env.private -p tee-avs-${ENVIRONMENT} ps --services)
+SERVICES=$(docker ps --filter "label=com.docker.compose.project=tee-avs-${ENVIRONMENT}" --format "{{.Names}}" | sed "s/^tee-avs-${ENVIRONMENT}-//" | tr '\n' ' ')
 
 log "TEE Compose services started successfully."
 log "Project: tee-avs-${ENVIRONMENT}"
