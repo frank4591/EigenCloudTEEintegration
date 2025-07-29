@@ -35,7 +35,7 @@ devkit avs create --template-url=https://github.com/Layr-Labs/tee-avs-template -
 
 Creates TEE instance and generates encryption keys:
 ```bash
-devkit avs deploy contracts l1 --context=testnet --skip-setup
+devkit avs deploy contracts l1 --context=testnet
 ```
 
 ### 4. Build & Deploy

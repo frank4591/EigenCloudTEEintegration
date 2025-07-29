@@ -23,6 +23,7 @@ context:
   avs:
     address: ""
     registrar_address: ""
+    skip_setup: true
     # If not provided, the deployer private key will be used
     avs_admin_private_key: ""
   deployed_l1_contracts: []
