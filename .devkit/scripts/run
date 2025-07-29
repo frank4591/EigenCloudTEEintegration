@@ -30,10 +30,10 @@ log "Starting TEE Compose services for environment: $ENVIRONMENT"
 # Docker Compose File Selection
 # ----------------------------
 # You can specify which docker-compose file to use by setting the COMPOSE_FILE environment variable:
-#   export COMPOSE_FILE=docker-compose.local.yml
+#   export COMPOSE_FILE=docker-compose.yml
 #   devkit avs run devnet
 #
-# If COMPOSE_FILE is not set, the script will fallback to docker-compose.yml
+# If COMPOSE_FILE is not set, the script will fallback to docker-compose.local.yml
 
 # Check if COMPOSE_FILE environment variable is set
 if [ -n "$COMPOSE_FILE" ]; then
@@ -44,10 +44,10 @@ if [ -n "$COMPOSE_FILE" ]; then
     fi
     log "Using compose file from environment variable: $COMPOSE_FILE"
 else
-    # Fallback to docker-compose.yml
-    COMPOSE_FILE="docker-compose.yml"
+    # Fallback to docker-compose.local.yml
+    COMPOSE_FILE="docker-compose.local.yml"
     if [ ! -f "$COMPOSE_FILE" ]; then
-        log "Default docker-compose.yml file not found!"
+        log "Default docker-compose.local.yml file not found!"
         exit 1
     fi
     log "Using default compose file: $COMPOSE_FILE"
