@@ -22,7 +22,7 @@ curl -fsSL https://raw.githubusercontent.com/Layr-Labs/devkit-cli/tee-mvp/instal
 
 ### 1. Create project
 ```bash
-devkit avs create --template-url=https://github.com/Layr-Labs/tee-avs-template --template-version=master my-app
+devkit avs create --arch tee --lang ts my-app
 ```
 
 ### 2. Create instances
@@ -51,13 +51,15 @@ EVM Address: 0xa67578ec38d9d97c6d6e181a51bb2ad49a6b2f38
 
 Fund your TEE's address:
 ```bash
-cast send <TEE_EVM_ADDRESS> --private-key <DEPLOYER_PRIVATE_KEY> --rpc-url <SEPOLIA_RPC> --value=0.1ether
+cast send --private-key <DEPLOYER_PRIVATE_KEY> --rpc-url <SEPOLIA_RPC> <TEE_EVM_ADDRESS>  --value=0.1ether
 ```
 Deploy the RandomnessBeacon contract:
 ```bash
 cd contracts
-forge script --rpc-url <SEPOLIA_RPC> --private-key <DEPLOYER_PRIVATE_KEY> script/RandomnessBeacon.s.sol --broadcast --sig "run(address)" <TEE_EVM_ADDRESS>
+forge script --rpc-url <SEPOLIA_RPC> --private-key <DEPLOYER_PRIVATE_KEY> --verify --etherscan-api-key <ETHERSCAN_API_KEY> script/RandomnessBeacon.s.sol --broadcast --sig "run(address)" <TEE_EVM_ADDRESS>
 ```
+You can drop `--verify --etherscan-api-key <ETHERSCAN_API_KEY>` if you don't have an etherscan api key, your contract will just not be verified.
+
 Copy the contract address from `contracts/outputs/testnet/deploy_randomness_beacon_output.json` and set it as `RANDOMNESS_BEACON_ADDRESS` in `.env.public`.
 
 > **ℹ️ Note:** Environment variables in `.env.public` viewable publicly in plaintext, environment variables in `.env.private` are encrypted with the TEE's own public key so that only the TEE can decrypt them
@@ -65,7 +67,9 @@ Copy the contract address from `contracts/outputs/testnet/deploy_randomness_beac
 
 ### 4. Deploy Your App
 
-Add your `ALCHEMY_API_KEY` to `.env.private` and log into Docker.
+> **⚠️ Note:** Make sure you are logged into docker before proceeding via `docker login`
+
+Add your `ALCHEMY_API_KEY` to `.env.private`.
 ```bash
 # Build your app
 devkit avs build --context=testnet

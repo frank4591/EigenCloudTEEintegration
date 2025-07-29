@@ -4,7 +4,7 @@
 services:
   # Randomness beacon application
   randomness-beacon:
-    image: saucelord/randomness-beacon@sha256:03ed64990f837dee4943c33b71a959aadb1a32ede506715007ad54cf2c24c3bc
+    image: saucelord/randomness-beacon@sha256:0599e3945599595125cc594274e1892255ce6ded4b3e7e402128c3855e27e44c
     environment:
       # Set your mnemonic here or use secrets management
       - MNEMONIC=${MNEMONIC}
