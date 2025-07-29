@@ -17,6 +17,7 @@ CONTEXT="$1"
 # Check for required tools
 ensureJq
 ensureDocker
+ensureYq
 
 ENVIRONMENT=$(echo "$CONTEXT" | jq -r '.context.name')
 if [ "$ENVIRONMENT" == "null" ] || [ -z "$ENVIRONMENT" ]; then
@@ -26,20 +27,46 @@ fi
 
 log "Starting TEE Compose services for environment: $ENVIRONMENT"
 
-# Validate docker-compose.yml exists
-if [ ! -f "docker-compose.yml" ]; then
-    error "docker-compose.yml not found!"
+# Docker Compose File Selection
+# ----------------------------
+# You can specify which docker-compose file to use by setting the COMPOSE_FILE environment variable:
+#   export COMPOSE_FILE=docker-compose.local.yml
+#   devkit avs run devnet
+#
+# If COMPOSE_FILE is not set, the script will fallback to docker-compose.yml
+
+# Check if COMPOSE_FILE environment variable is set
+if [ -n "$COMPOSE_FILE" ]; then
+    # Validate the specified file exists
+    if [ ! -f "$COMPOSE_FILE" ]; then
+        log "Specified COMPOSE_FILE '$COMPOSE_FILE' does not exist!"
+        exit 1
+    fi
+    log "Using compose file from environment variable: $COMPOSE_FILE"
+else
+    # Fallback to docker-compose.yml
+    COMPOSE_FILE="docker-compose.yml"
+    if [ ! -f "$COMPOSE_FILE" ]; then
+        log "Default docker-compose.yml file not found!"
+        exit 1
+    fi
+    log "Using default compose file: $COMPOSE_FILE"
+fi
+
+# Validate the selected file with yq
+if ! yq eval '.' "$COMPOSE_FILE" > /dev/null 2>&1; then
+    log "Invalid YAML in ${COMPOSE_FILE}"
     exit 1
 fi
 
 # Validate .env files exist
 if [ ! -f ".env.public" ]; then
-    error ".env.public not found!"
+    log ".env.public not found!"
     exit 1
 fi
 
 if [ ! -f ".env.private" ]; then
-    error ".env.private not found!"
+    log ".env.private not found!"
     exit 1
 fi
 
@@ -56,16 +83,16 @@ if [ -f "$MNEMONIC_FILE" ]; then
     MNEMONIC=$(grep -v "^#" "$MNEMONIC_FILE")
     log "Mnemonic loaded from $MNEMONIC_FILE"
 else
-    error "Failed to load mnemonic!"
+    log "Failed to load mnemonic!"
     exit 1
 fi
 
 # Start docker-compose services using both env files and passing MNEMONIC
 log "Starting Docker Compose services..."
-MNEMONIC="$MNEMONIC" docker compose --env-file .env.public --env-file .env.private -p tee-avs-${ENVIRONMENT} up -d
+MNEMONIC="$MNEMONIC" docker compose -f "${COMPOSE_FILE}" --env-file .env.public --env-file .env.private -p tee-avs-${ENVIRONMENT} up -d
 
 # Get list of started services
-SERVICES=$(docker compose --env-file .env.public --env-file .env.private -p tee-avs-${ENVIRONMENT} ps --services)
+SERVICES=$(docker compose -f "${COMPOSE_FILE}" --env-file .env.public --env-file .env.private -p tee-avs-${ENVIRONMENT} ps --services)
 
 log "TEE Compose services started successfully."
 log "Project: tee-avs-${ENVIRONMENT}"
