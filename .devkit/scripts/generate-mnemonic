@@ -20,8 +20,8 @@ log "Generating secure mnemonic using cast..."
 WALLET_OUTPUT=$(cast wallet new-mnemonic)
 echo "# TEE AVS Local Testing Mnemonic:" > "$MNEMONIC_FILE"
 echo "$(echo "$WALLET_OUTPUT" | grep -A 1 'Phrase:' | tail -1)" >> "$MNEMONIC_FILE"
-echo "# Address (0): $(echo "$WALLET_OUTPUT" | grep 'Address:' | awk '{print $2}')" >> "$MNEMONIC_FILE"
-echo "# Private Key (0): $(echo "$WALLET_OUTPUT" | grep 'Private key:' | awk '{print $2}')" >> "$MNEMONIC_FILE"
+echo "# Address (0): $(echo "$WALLET_OUTPUT" | grep 'Address:' | awk '{print $NF}')" >> "$MNEMONIC_FILE"
+echo "# Private Key (0): $(echo "$WALLET_OUTPUT" | grep 'Private key:' | awk '{print $NF}')" >> "$MNEMONIC_FILE"
 
 log "Mnemonic generated and saved to $MNEMONIC_FILE for local testing"
 log "Keep this mnemonic secure - it cannot be recovered if lost!"
