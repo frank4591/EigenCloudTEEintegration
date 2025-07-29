@@ -4,3 +4,4 @@ build/
 .env.private
 contracts/out
 contracts/cache
+mnemonic.txt
