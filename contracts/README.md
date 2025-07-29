@@ -1,52 +1,66 @@
-# Contracts Directory (Optional)
+## Foundry
 
-This directory contains optional smart contracts for your TEE application. 
+**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
 
-## Do I need to use this?
+Foundry consists of:
 
-**Most likely not!** If you just want to run your Docker Compose application inside a TEE, you can completely ignore this contracts directory.
+-   **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
+-   **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
+-   **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
+-   **Chisel**: Fast, utilitarian, and verbose solidity REPL.
 
-## When would I use this?
+## Documentation
 
-You only need smart contracts if your TEE worker needs to:
-- Listen to blockchain events (like user task submissions)
-- Write results back to the blockchain
-- Verify proofs or attestations on-chain
-- Interact with other smart contracts
+https://book.getfoundry.sh/
 
-## What's included?
+## Usage
 
-We provide simple example contracts:
-- `HelloWorldL1.sol` - Example L1 contract that emits events and accepts TEE results
-- `HelloWorldL2.sol` - Example L2 contract with the same functionality
+### Build
 
-These are just examples to show the pattern. You would replace them with your own contracts.
+```shell
+$ forge build
+```
 
-## How to deploy contracts
+### Test
 
-If you decide you need contracts:
+```shell
+$ forge test
+```
 
-1. Set the TEE worker address as an environment variable:
-   ```bash
-   export TEE_WORKER_ADDRESS=0x... # Your TEE worker address
-   ```
+### Format
 
-2. Deploy your contracts:
-   ```bash
-   # Deploy to L1
-   forge script script/DeployMyL1Contracts.s.sol --rpc-url $L1_RPC_URL --broadcast
+```shell
+$ forge fmt
+```
 
-   # Deploy to L2
-   forge script script/DeployMyL2Contracts.s.sol --rpc-url $L2_RPC_URL --broadcast
-   ```
+### Gas Snapshots
 
-3. Use the deployed contract addresses in your TEE application
+```shell
+$ forge snapshot
+```
 
-## For most users
+### Anvil
 
-If you're just running a regular application in a TEE and don't need blockchain interaction, you can:
-- Delete this entire contracts directory
-- Focus on your Docker Compose setup
-- Skip all contract deployment steps
+```shell
+$ anvil
+```
 
-The TEE infrastructure will work perfectly fine without any custom contracts!
+### Deploy
+
+```shell
+$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
+```
+
+### Cast
+
+```shell
+$ cast <subcommand>
+```
+
+### Help
+
+```shell
+$ forge --help
+$ anvil --help
+$ cast --help
+```

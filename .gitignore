@@ -23,6 +23,7 @@ contracts/broadcast
 /bin
 build/
 .docker-build-tmp
+dist/
 
 # Config and keystores
 /keystores

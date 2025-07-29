@@ -4,3 +4,6 @@
 [submodule ".devkit/compute-tee"]
 	path = .devkit/compute-tee
 	url = https://github.com/Layr-Labs/compute-tee.git
+[submodule "contracts/lib/openzeppelin-contracts"]
+	path = contracts/lib/openzeppelin-contracts
+	url = https://github.com/openzeppelin/openzeppelin-contracts

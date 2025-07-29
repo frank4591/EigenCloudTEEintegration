@@ -2,34 +2,10 @@
 src = "src"
 out = "out"
 libs = ["lib"]
-test = "test"
-cache_path = "cache"
-include_paths = ["../.devkit/compute-tee/contracts"]
 
+fs_permissions = [{ access = "read-write", path = "./"}]
+
+# See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options
 remappings = [
-    "forge-std/=../.devkit/compute-tee/contracts/lib/forge-std/src/",
-    "@eigenlayer-contracts/=../.devkit/compute-tee/contracts/lib/eigenlayer-middleware/lib/eigenlayer-contracts/",
-    "@project/=src/"
+    "@openzeppelin/=lib/openzeppelin-contracts/"
 ]
-
-[profile.default.model_checker]
-contracts = {}
-
-[profile.ci]
-fuzz = { runs = 10000 }
-invariant = { runs = 1000 }
-
-[fmt]
-bracket_spacing = true
-int_types = "long"
-line_length = 100
-multiline_func_header = "all"
-number_underscore = "thousands"
-quote_style = "double"
-tab_width = 4
-wrap_comments = true
-
-[rpc_endpoints]
-mainnet = "https://eth-mainnet.g.alchemy.com/v2/${API_KEY_ALCHEMY}"
-goerli = "https://eth-goerli.g.alchemy.com/v2/${API_KEY_ALCHEMY}"
-sepolia = "https://eth-sepolia.g.alchemy.com/v2/${API_KEY_ALCHEMY}"

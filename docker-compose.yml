@@ -1,32 +1,13 @@
-# This is an example Docker Compose file. Replace it with your actual application.
-# Your compose file will be deployed and run inside a TEE with cryptographic attestation.
-# 
-# Current limitations:
-# - Only supports services that run within the TEE (internal communication)
-# - Supports services that make outbound calls to external APIs
-# - Does NOT support inbound calls from external services yet
+# Docker Compose configuration for the randomness beacon application
+# This will be deployed and run inside a TEE with cryptographic attestation.
 
 services:
- # Example: Redis for internal caching/storage
- redis:
-   image: redis@sha256:25c0ae32c6c2301798579f5944af53729766a18eff5660bbef196fc2e6214a9c
-   container_name: redis
-   restart: unless-stopped
-
- # Example TEE worker
- # worker:
- #   image: registry.example.com/tee-worker@sha256:a1b2c3d4e5f6789012345678901234567890abcdef1234567890abcdef123456
- #   container_name: worker
- #   environment:
- #     - REDIS_HOST=redis
- #     - REDIS_PORT=6379
- #   depends_on:
- #     - redis
- #   restart: unless-stopped
-
- # Add your services here...
- # Supported examples:
- # - Background workers that process data within TEE
- # - Services that make outbound API calls
- # - Cron jobs for scheduled tasks
- # - Inter-service communication within the TEE network
+  # Randomness beacon application
+  randomness-beacon:
+    image: saucelord/randomness-beacon@sha256:03ed64990f837dee4943c33b71a959aadb1a32ede506715007ad54cf2c24c3bc
+    environment:
+      # Set your mnemonic here or use secrets management
+      - MNEMONIC=${MNEMONIC}
+      - RANDOMNESS_BEACON_ADDRESS=${RANDOMNESS_BEACON_ADDRESS}
+      - RPC_URL=https://eth-sepolia.g.alchemy.com/v2/${ALCHEMY_API_KEY}
+    restart: unless-stopped
