@@ -101,26 +101,26 @@ log "Starting L2 contract deployment using context for environment: $ENVIRONMENT
 # Change to contracts directory
 cd $contractsBasePath
 
-# Check if there are any L2 contracts to deploy
-L2_CONTRACTS_DIR="src/l2-contracts"
-HAS_L2_CONTRACTS=false
+# Check if there are any contracts to deploy
+CONTRACTS_DIR="src"
+HAS_CONTRACTS=false
 
-if [ -d "$L2_CONTRACTS_DIR" ] && [ "$(find "$L2_CONTRACTS_DIR" -name "*.sol" | wc -l)" -gt 0 ]; then
-    HAS_L2_CONTRACTS=true
+if [ -d "$CONTRACTS_DIR" ] && [ "$(find "$CONTRACTS_DIR" -name "*.sol" | wc -l)" -gt 0 ]; then
+    HAS_CONTRACTS=true
 fi
 
 # Initialize an empty array for deployed contracts
 deployed_contracts='[]'
 
-# Deploy L2 contracts if any exist
-if [ "$HAS_L2_CONTRACTS" == "true" ]; then
-    log "Deploying L2 contracts..."
+# Deploy contracts if any exist
+if [ "$HAS_CONTRACTS" == "true" ]; then
+    log "Deploying contracts..."
     
     # Ensure output directory exists
     mkdir -p script/$ENVIRONMENT/output
     
     # Deploy L2 contracts using forge script
-    forge script script/DeployMyL2Contracts.s.sol \
+    forge script script/DeployMyContracts.s.sol \
         --rpc-url "${L2_RPC_URL}" \
         --private-key "${PRIVATE_KEY_DEPLOYER}" \
         --broadcast \
@@ -130,14 +130,17 @@ if [ "$HAS_L2_CONTRACTS" == "true" ]; then
     
     log "L2 contract deployment completed successfully."
     
+    # Get the chain ID from the L2 RPC
+    L2_CHAIN_ID=$(cast chain-id --rpc-url "${L2_RPC_URL}")
+    
     # Process deployment output
     OUTPUT_DIR="script/${ENVIRONMENT}/output"
-    CUSTOM_CONTRACTS_L2_FILE="${OUTPUT_DIR}/deploy_custom_contracts_l2_output.json"
-    if [ -f "$CUSTOM_CONTRACTS_L2_FILE" ]; then
-        process_output_file "$CUSTOM_CONTRACTS_L2_FILE" "L2 Contracts"
+    CUSTOM_CONTRACTS_FILE="${OUTPUT_DIR}/deploy_custom_contracts_${L2_CHAIN_ID}_output.json"
+    if [ -f "$CUSTOM_CONTRACTS_FILE" ]; then
+        process_output_file "$CUSTOM_CONTRACTS_FILE" "Custom Contracts"
     fi
 else
-    log "No L2 contracts found, skipping deployment."
+    log "No contracts found, skipping deployment."
 fi
 
 # Create the final JSON structure with deployed_contracts key

@@ -4,9 +4,9 @@ pragma solidity ^0.8.27;
 import { Script, console } from "forge-std/Script.sol";
 import { stdJson } from "forge-std/StdJson.sol";
 
-import { HelloWorldL2 } from "@project/l2-contracts/HelloWorldL2.sol";
+import { HelloWorld } from "@project/HelloWorld.sol";
 
-contract DeployMyL2Contracts is Script {
+contract DeployMyContracts is Script {
     using stdJson for string;
 
     struct Context {
@@ -27,16 +27,16 @@ contract DeployMyL2Contracts is Script {
         vm.startBroadcast(context.deployerPrivateKey);
         console.log("Deployer address:", vm.addr(context.deployerPrivateKey));
 
-        // Deploy HelloWorldL2 with TEE worker from environment variable
-        HelloWorldL2 helloWorldL2 = new HelloWorldL2(context.teeWorker);
-        console.log("HelloWorldL2 deployed to:", address(helloWorldL2));
+        // Deploy HelloWorld with TEE worker from context
+        HelloWorld helloWorld = new HelloWorld(context.teeWorker);
+        console.log("HelloWorld deployed to:", address(helloWorld));
         console.log("TEE Worker address:", context.teeWorker);
 
         vm.stopBroadcast();
 
         // Write to output file
         Output[] memory outputs = new Output[](1);
-        outputs[0] = Output({ name: "HelloWorldL2", contractAddress: address(helloWorldL2) });
+        outputs[0] = Output({ name: "HelloWorld", contractAddress: address(helloWorld) });
         _writeOutputToJson(environment, outputs);
     }
 
@@ -46,7 +46,6 @@ contract DeployMyL2Contracts is Script {
         context.avs = stdJson.readAddress(_context, ".context.avs.address");
         context.deployerPrivateKey =
             uint256(stdJson.readBytes32(_context, ".context.deployer_private_key"));
-        // Read TEE worker address from environment variable
         context.teeWorker = vm.envAddress("TEE_WORKER_ADDRESS");
 
         return context;
@@ -77,7 +76,7 @@ contract DeployMyL2Contracts is Script {
 
             // Write to output file
             string memory outputFile = string.concat(
-                "script/", environment, "/output/deploy_custom_contracts_l2_output.json"
+                "script/", environment, "/output/deploy_custom_contracts_", vm.toString(block.chainid), "_output.json"
             );
             vm.writeJson(finalJson, outputFile);
         }

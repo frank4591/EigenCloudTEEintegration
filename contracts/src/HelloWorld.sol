@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.27;
 
-contract HelloWorldL2 {
-    // Event that TEE workers can listen to on L2
+contract HelloWorld {
+    // Event that TEE workers can listen to
     event TaskSubmitted(uint256 indexed taskId, address indexed submitter, bytes data);
     event TaskCompleted(uint256 indexed taskId, bytes result);
 
