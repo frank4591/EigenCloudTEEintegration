@@ -52,10 +52,12 @@ devkit avs release publish \
 ## Local Development
 
 ```bash
-# Start test environment
+# Start test environment (OPTIONAL - only needed if you want to run against a forked test environment using anvil)
+# If you want to run against devnet, first set this environment variable, which is required for this template:
+export SKIP_DEVNET_FUNDING=true
 devkit avs devnet start
 
-# Run locally
+# Run locally (can be run with or without devnet)
 devkit avs run
 ```
 
