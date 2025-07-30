@@ -84,11 +84,7 @@ Test your application locally before deploying to TEE environments. The `docker-
 devkit avs run
 ```
 
-This command:
-- Runs `docker-compose.local.yml` by default
-- Loads the `MNEMONIC` from `mnemonic.txt` (generated during project initialization)
-- Loads both `.env.public` and `.env.private` files
-- To use a different compose file: `export COMPOSE_FILE=docker-compose.yml`
+> **Note:** If you want to test against a forked environment using anvil, you can optionally run `export SKIP_DEVNET_FUNDING=true` then `devkit avs devnet start` before running the above command. You would also need to point your app's RPCs at the local chain.
 
 ## Next Steps
 

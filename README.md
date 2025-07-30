@@ -30,7 +30,7 @@ devkit avs create --arch tee --lang ts my-app
 Add your deployer private key to `config/contexts/testnet.yaml`. The deployer needs Sepolia ETH for gas.
 ```bash
 # Deploy TEE instance and generate secure keys
-devkit avs deploy contracts l1 --context=testnet --skip-setup
+devkit avs deploy contracts l1 --context=testnet
 
 # View your instance details
 make instance/describe

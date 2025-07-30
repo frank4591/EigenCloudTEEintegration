@@ -176,7 +176,7 @@ if [ "$ENVIRONMENT" == "devnet" ]; then
     DELEGATION_APPROVER="${DELEGATION_APPROVER}" \
     ALLOCATION_DELAY="${ALLOCATION_DELAY}" \
     METADATA_URI="${METADATA_URI}" \
-    make deploy-from-env >&2
+    make deploy-from-env VERIFY=false >&2
 
     log "Main contract deployment completed successfully."
     
