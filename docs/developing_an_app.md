@@ -2,7 +2,9 @@
 
 ## Overview
 
-The TEE AVS template lets you deploy Docker Compose apps in Trusted Execution Environments. You can iterate on the existing randomness beacon app or replace it entirely with your own project.
+The TEE AVS template lets you deploy containerized applications in Trusted Execution Environments using Docker Compose. You can iterate on the existing randomness beacon app or replace it entirely with your own project.
+
+> **New to Docker Compose?** Docker Compose is a tool for defining and running multi-container applications. [Learn more about Docker Compose →](https://docs.docker.com/compose/)
 
 ## Environment Variables
 
@@ -91,7 +93,18 @@ services:
     restart: unless-stopped
 ```
 
+**Why use SHA256 hash instead of tags?**
+Using the SHA256 digest (e.g., `@sha256:abc123...`) instead of a tag (e.g., `:latest` or `:v1`) ensures:
+- **Immutability**: The exact same image is always deployed, preventing unexpected changes
+- **Security**: Cryptographic verification that the image hasn't been tampered with
+- **Reproducibility**: TEE attestations can verify the exact code being executed
+
+> **Note:** In the future, the system will enforce hash-based image references only.
+
 ### 6. Deploy
+
+Deploy your application to the TEE using [Devkit CLI](https://github.com/Layr-Labs/devkit-cli):
+
 ```bash
 # Build with new configuration
 devkit avs build --context=testnet
@@ -101,6 +114,10 @@ devkit avs release publish \
 --context=testnet \
 --registry=docker.io/username/app-name
 ```
+
+**What these commands do:**
+- **`devkit avs build`**: Packages your docker-compose.yml and environment files (.env.public and .env.private) into a deployable artifact. The .env.private variables are encrypted with the TEE's public key.
+- **`devkit avs release publish`**: Publishes the build artifacts to your specified Docker registry and deploys them to your TEE instance, where they will be securely executed.
 ## More
 
 ### Logging

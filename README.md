@@ -1,6 +1,6 @@
 # TEE Compute AVS Template
 
-Deploy Docker Compose apps in Trusted Execution Environments (TEEs) with the censorship resistance and governance guarantees of building onchain. 
+Deploy containerized applications in Trusted Execution Environments (TEEs) with the censorship resistance and governance guarantees of building onchain. Your Docker Compose configurations define the containers that will run securely within the TEE. 
 
 TEEs provide cryptographic proof that your code is running unmodified in a secure, isolated environment, while liveness guarantees ensure your application cannot be censored or otherwise taken down. [Learn more about TEE security guarantees →](https://a16zcrypto.com/posts/article/trusted-execution-environments-tees-primer/)
 
@@ -9,11 +9,11 @@ TEEs provide cryptographic proof that your code is running unmodified in a secur
 - **Cryptographic attestation** in genuine TEE environments
 - **Auto-generated keys** for EVM and Solana chains  
 - **Secure secrets** within the TEE
-- **Economic security** via operator slashing (coming soon)
+- **Liveness guarantees** via operator slashing (coming soon)
 
 ## Quick Start - Run the Randomness Beacon app
 
-We'll deploy a randomness beacon that generates verifiable random numbers and posts them to a smart contract every few seconds.
+We'll deploy a randomness beacon - a service that continuously generates and publishes verifiable random numbers onchain. The term "beacon" refers to its role as a reliable, always-available source of randomness that other contracts can reference.
 
 ### Prerequisites
 
@@ -29,7 +29,11 @@ Before starting, ensure you have the following:
   ```bash
   curl -fsSL https://raw.githubusercontent.com/Layr-Labs/devkit-cli/tee-mvp/install-devkit.sh | bash
   ```
-  > **⚠️ Note:** Exact version required - use the installation script above.
+  > **⚠️ Note:** Exact version required - use the installation script above. If `devkit` command is not found after installation, add `$HOME/bin` to your PATH:
+  > ```bash
+  > export PATH="$HOME/bin:$PATH"
+  > echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc  # or ~/.zshrc for zsh
+  > ```
 
 **Optional (but recommended):**
 - **Etherscan API Key** for contract verification - [Get API key](https://etherscan.io/apis)
