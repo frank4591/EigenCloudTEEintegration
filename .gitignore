@@ -13,6 +13,9 @@ encryption-key.pem
 attestation-reports/
 quotes/
 
+# TEE key output files
+output/
+
 # Foundry/Forge
 contracts/cache
 contracts/out
@@ -23,6 +26,7 @@ contracts/broadcast
 /bin
 build/
 .docker-build-tmp
+dist/
 
 # Config and keystores
 /keystores

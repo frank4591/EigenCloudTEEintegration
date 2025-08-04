@@ -109,3 +109,43 @@ echo "Metadata:"
 echo "  URI:             $(echo "$RESPONSE" | jq -r '.metadata_uri')"
 echo "  Created:         $(echo "$RESPONSE" | jq -r '.created_at')"
 echo "═══════════════════════════════════════════════════════════════════"
+
+# Write key information to YAML file
+OUTPUT_DIR="output"
+mkdir -p "$OUTPUT_DIR"
+OUTPUT_FILE="${OUTPUT_DIR}/tee-keys-${CONTEXT}.yaml"
+
+cat > "$OUTPUT_FILE" << EOF
+# TEE AVS Key Information - Context: $CONTEXT
+# Generated: $(date -u '+%Y-%m-%d %H:%M:%S UTC')
+
+avs:
+  address: "$(echo "$RESPONSE" | jq -r '.avs_address')"
+  admin_address: "$(echo "$RESPONSE" | jq -r '.admin_address')"
+  creator_address: "$(echo "$RESPONSE" | jq -r '.creator_address')"
+
+tee_generated_addresses:
+  evm:
+    address: "$(echo "$RESPONSE" | jq -r '.evm_address')"
+    derivation_path: "m/44'/60'/0'/0/0"
+  solana:
+    address: "$(echo "$RESPONSE" | jq -r '.svm_address')"
+    derivation: "ed25519 from seed"
+
+encryption:
+  public_key: "$(echo "$RESPONSE" | jq -r '.public_key')"
+  format: "AGE"
+  note: "Used to encrypt .env.private variables - only TEE holds private key"
+
+metadata:
+  uri: "$(echo "$RESPONSE" | jq -r '.metadata_uri')"
+  created_at: "$(echo "$RESPONSE" | jq -r '.created_at')"
+
+notes:
+  - "Private keys are only accessible within the TEE via MNEMONIC environment variable"
+  - "These addresses are derived from the TEE's internal BIP39 mnemonic"
+  - ".env.private variables are encrypted with the public key above"
+EOF
+
+echo ""
+echo "✅ Key information saved to: $OUTPUT_FILE"

@@ -214,20 +214,20 @@ PRIVATE_KEY_DEPLOYER="${PRIVATE_KEY_DEPLOYER}" \
 
 log "AVS creation completed successfully."
 
-# Check if there are any additional contracts to deploy
-CONTRACTS_DIR="contracts/src"
-HAS_ADDITIONAL_CONTRACTS=false
+# Check if there are any additional L1 contracts to deploy
+L1_CONTRACTS_DIR="contracts/src/l1-contracts"
+HAS_ADDITIONAL_L1_CONTRACTS=false
 
-if [ -d "$CONTRACTS_DIR" ] && [ "$(find "$CONTRACTS_DIR" -name "*.sol" | wc -l)" -gt 0 ]; then
-    HAS_ADDITIONAL_CONTRACTS=true
+if [ -d "$L1_CONTRACTS_DIR" ] && [ "$(find "$L1_CONTRACTS_DIR" -name "*.sol" | wc -l)" -gt 0 ]; then
+    HAS_ADDITIONAL_L1_CONTRACTS=true
 fi
 
-# Deploy additional custom contracts if they exist
-if [ "$HAS_ADDITIONAL_CONTRACTS" == "true" ]; then
-    log "Deploying additional custom contracts..."
+# Deploy additional custom L1 contracts if they exist
+if [ "$HAS_ADDITIONAL_L1_CONTRACTS" == "true" ]; then
+    log "Deploying additional custom L1 contracts..."
     
     # Deploy additional L1 contracts using forge script
-    forge script script/DeployMyContracts.s.sol \
+    forge script script/DeployMyL1Contracts.s.sol \
         --rpc-url "${L1_RPC_URL}" \
         --private-key "${PRIVATE_KEY_DEPLOYER}" \
         --broadcast \
@@ -235,21 +235,18 @@ if [ "$HAS_ADDITIONAL_CONTRACTS" == "true" ]; then
         "${ENVIRONMENT}" \
         "${CONTEXT}" >&2
     
-    log "Additional contract deployment completed successfully."
+    log "Additional L1 contract deployment completed successfully."
 else
-    log "No additional contracts found, skipping custom deployment."
+    log "No additional L1 contracts found, skipping custom deployment."
 fi
 
 # Process deployment output files
 OUTPUT_DIR="script/output/${ENVIRONMENT}"
 deployed_contracts='[]'
 
-# Get the chain ID from the L1 RPC
-L1_CHAIN_ID=$(cast chain-id --rpc-url "${L1_RPC_URL}")
-
 # Define output file paths
 AVS_OUTPUT_FILE="${OUTPUT_DIR}/deploy_avs_l1_output.json"
-CUSTOM_CONTRACTS_FILE="${OUTPUT_DIR}/deploy_custom_contracts_${L1_CHAIN_ID}_output.json"
+CUSTOM_CONTRACTS_L1_FILE="${OUTPUT_DIR}/deploy_custom_contracts_l1_output.json"
 
 # Initialize AVS addresses
 avs_address=""
@@ -265,9 +262,9 @@ if [ -f "$AVS_OUTPUT_FILE" ]; then
     avs_address="$registrar_address"
 fi
 
-# Process the custom contracts output file if it exists
-if [ "$HAS_ADDITIONAL_CONTRACTS" == "true" ] && [ -f "$CUSTOM_CONTRACTS_FILE" ]; then
-    process_output_file "$CUSTOM_CONTRACTS_FILE" "Custom Contracts"
+# Process the custom contracts L1 output file if it exists
+if [ "$HAS_ADDITIONAL_L1_CONTRACTS" == "true" ] && [ -f "$CUSTOM_CONTRACTS_L1_FILE" ]; then
+    process_output_file "$CUSTOM_CONTRACTS_L1_FILE" "Custom L1 Contracts"
 fi
 
 # Create the final JSON structure with both avs object and deployed_l1_contracts array
