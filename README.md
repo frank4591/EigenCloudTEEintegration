@@ -1,33 +1,57 @@
 # TEE Compute AVS Template
 
-Deploy Docker Compose apps in Trusted Execution Environments (TEEs) with the censorship resistance and governance guarantees of building onchain.
+Deploy containerized applications in Trusted Execution Environments (TEEs) with the censorship resistance and governance guarantees of building onchain. Your Docker Compose configurations define the containers that will run securely within the TEE. 
+
+TEEs provide cryptographic proof that your code is running unmodified in a secure, isolated environment, while liveness guarantees ensure your application cannot be censored or otherwise taken down. [Learn more about TEE security guarantees →](https://a16zcrypto.com/posts/article/trusted-execution-environments-tees-primer/)
 
 ## Features
 
 - **Cryptographic attestation** in genuine TEE environments
 - **Auto-generated keys** for EVM and Solana chains  
 - **Secure secrets** within the TEE
-- **Economic security** via operator slashing (coming soon)
+- **Liveness guarantees** via operator slashing (coming soon)
 
 ## Quick Start - Run the Randomness Beacon app
 
-We'll deploy a randomness beacon that generates verifiable random numbers and posts them to a smart contract every few seconds.
+We'll deploy a randomness beacon - a service that continuously generates and publishes verifiable random numbers onchain. The term "beacon" refers to its role as a reliable, always-available source of randomness that other contracts can reference.
 
-### Prerequisites:
-Install Devkit CLI:
-```bash
-curl -fsSL https://raw.githubusercontent.com/Layr-Labs/devkit-cli/tee-mvp/install-devkit.sh | bash
-```
-> **⚠️ Note:** Exact version required - use the installation script above.
+### Prerequisites
+
+Before starting, ensure you have the following:
+
+**Required:**
+- **Sepolia ETH** (minimum 0.05 ETH recommended) for gas fees and funding your TEE address
+  - Get testnet ETH from [Google Cloud Sepolia Faucet](https://cloud.google.com/application/web3/faucet/ethereum/sepolia) or [Alchemy Sepolia Faucet](https://sepoliafaucet.com/)
+- **Docker** with a Docker Hub account for publishing images
+  - [Install Docker](https://docs.docker.com/get-docker/) and create a [Docker Hub account](https://hub.docker.com/)
+  - Run `docker login` before deployment
+- **Alchemy API Key** for Sepolia RPC access - [Get API key](https://dashboard.alchemy.com/)
+- **[Devkit CLI](https://github.com/Layr-Labs/devkit-cli)** - Install with:
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/Layr-Labs/devkit-cli/tee-mvp/install-devkit.sh | bash
+  ```
+  > **⚠️ Note:** Exact version required - use the installation script above. If `devkit` command is not found after installation, add `$HOME/bin` to your PATH:
+  > ```bash
+  > export PATH="$HOME/bin:$PATH"
+  > echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc  # or ~/.zshrc for zsh
+  > ```
+
+**Optional (but recommended):**
+- **Etherscan API Key** for contract verification - [Get API key](https://etherscan.io/apis)
 
 ### 1. Create project
 ```bash
+# Create a TEE-based AVS project with TypeScript template
+# --arch tee: Specifies Trusted Execution Environment architecture
+# --lang ts: Uses TypeScript language template (go, python, etc. coming soon)
 devkit avs create --arch tee --lang ts my-app
 ```
 
 ### 2. Create instances
 
 Add your deployer private key to `config/contexts/testnet.yaml`. The deployer needs Sepolia ETH for gas.
+
+> **ℹ️ TEE Instance Details:** Your application will run in a Google Cloud TEE (Trusted Execution Environment) instance, providing hardware-level security guarantees and cryptographic attestation of code execution.
 ```bash
 # Deploy TEE instance and generate secure keys
 devkit avs deploy contracts l1 --context=testnet
@@ -62,6 +86,10 @@ You can drop `--verify --etherscan-api-key <ETHERSCAN_API_KEY>` if you don't hav
 
 Copy the contract address from `contracts/outputs/testnet/deploy_randomness_beacon_output.json` and set it as `RANDOMNESS_BEACON_ADDRESS` in `.env.public`.
 
+```bash
+cd .. # Return to root directory
+```
+
 > **ℹ️ Note:** Environment variables in `.env.public` viewable publicly in plaintext, environment variables in `.env.private` are encrypted with the TEE's own public key so that only the TEE can decrypt them
 
 
@@ -84,6 +112,14 @@ Watch it work:
 ```bash
 make instance/logs
 ```
+
+**View startup attestations:**
+```bash
+# Get the TDX attestation quote proving your code is running in a genuine TEE
+make instance/attestation
+```
+
+> **ℹ️ Note:** The TEE runs the Docker image built from your `/app` directory with cryptographic attestation of code integrity.
 
 Example output:
 ```
@@ -117,7 +153,17 @@ randomness-beacon-1  | Transaction hash: 0x1a0a6523ac749caa96622e4eb5f607a36e15f
 
 Navigate to the txhash in a Sepolia block explorer and see that your instance is generating random numbers and constantly seeding the RandomnessBeacon contract with it.
 
-### 5. Iterate
+### 5. TEE Metadata & Management
+
+**View detailed instance information:**
+```bash
+# Get comprehensive instance metadata including security details
+make instance/describe
+```
+
+This shows TEE security attestation details, instance configuration, and operational status.
+
+### 6. Iterate
 
 To build an application view [developing an app](./docs/developing_an_app.md).
 
