@@ -35,6 +35,38 @@ cd app
 go mod init github.com/username/app-name
 ```
 
+**Example Dockerfile** (since the original is removed above):
+```dockerfile
+# Use appropriate base image for your language
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm ci --only=production
+
+# Copy source code
+COPY . .
+
+# Build if needed
+RUN npm run build
+
+# Create non-root user for security
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nodejs -u 1001
+RUN chown -R nodejs:nodejs /app
+USER nodejs
+
+# Set environment variables
+ENV NODE_ENV=production
+
+# Run the application
+CMD ["npm", "start"]
+```
+
 ### 3. Build and Publish
 ```bash
 # Build your image for linux

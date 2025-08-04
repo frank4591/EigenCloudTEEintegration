@@ -13,6 +13,9 @@ encryption-key.pem
 attestation-reports/
 quotes/
 
+# TEE key output files
+output/
+
 # Foundry/Forge
 contracts/cache
 contracts/out
