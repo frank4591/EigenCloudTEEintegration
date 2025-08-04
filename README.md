@@ -17,26 +17,17 @@ We'll deploy a randomness beacon - a service that continuously generates and pub
 
 ### Prerequisites
 
-Before starting, ensure you have the following:
-
 **Required:**
-- **Sepolia ETH** (minimum 0.05 ETH recommended) for gas fees and funding your TEE address
-  - Get testnet ETH from [Google Cloud Sepolia Faucet](https://cloud.google.com/application/web3/faucet/ethereum/sepolia) or [Alchemy Sepolia Faucet](https://sepoliafaucet.com/)
-- **Docker** with a Docker Hub account for publishing images
-  - [Install Docker](https://docs.docker.com/get-docker/) and create a [Docker Hub account](https://hub.docker.com/)
-  - Run `docker login` before deployment
-- **Alchemy API Key** for Sepolia RPC access - [Get API key](https://dashboard.alchemy.com/)
+- **Sepolia ETH** (0.05+ ETH) - [Google Cloud Faucet](https://cloud.google.com/application/web3/faucet/ethereum/sepolia) or [Alchemy Faucet](https://sepoliafaucet.com/)
+- **Alchemy API Key** - [Get API key](https://dashboard.alchemy.com/)
+- **Docker** with Docker Hub account - [Install Docker](https://docs.docker.com/get-docker/) and run `docker login`
 - **[Devkit CLI](https://github.com/Layr-Labs/devkit-cli)** - Install with:
   ```bash
   curl -fsSL https://raw.githubusercontent.com/Layr-Labs/devkit-cli/tee-mvp/install-devkit.sh | bash
   ```
-  > **⚠️ Note:** Exact version required - use the installation script above. If `devkit` command is not found after installation, add `$HOME/bin` to your PATH:
-  > ```bash
-  > export PATH="$HOME/bin:$PATH"
-  > echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc  # or ~/.zshrc for zsh
-  > ```
+  > If `devkit` command not found: `export PATH="$HOME/bin:$PATH"` or add permanently with `echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc` (or `~/.zshrc` for zsh)
 
-**Optional (but recommended):**
+**Optional:**
 - **Etherscan API Key** for contract verification - [Get API key](https://etherscan.io/apis)
 
 ### 1. Create project
