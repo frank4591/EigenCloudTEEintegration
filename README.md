@@ -25,6 +25,7 @@ Before starting, ensure you have the following:
 - **Docker** with a Docker Hub account for publishing images
   - [Install Docker](https://docs.docker.com/get-docker/) and create a [Docker Hub account](https://hub.docker.com/)
   - Run `docker login` before deployment
+- **Alchemy API Key** for Sepolia RPC access - [Get API key](https://dashboard.alchemy.com/)
 - **[Devkit CLI](https://github.com/Layr-Labs/devkit-cli)** - Install with:
   ```bash
   curl -fsSL https://raw.githubusercontent.com/Layr-Labs/devkit-cli/tee-mvp/install-devkit.sh | bash
@@ -37,7 +38,6 @@ Before starting, ensure you have the following:
 
 **Optional (but recommended):**
 - **Etherscan API Key** for contract verification - [Get API key](https://etherscan.io/apis)
-- **Alchemy API Key** for reliable RPC access - [Get API key](https://dashboard.alchemy.com/)
 
 ### 1. Create project
 ```bash
