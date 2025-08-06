@@ -173,7 +173,7 @@ randomness-beacon-1  | > node dist/index.js
 randomness-beacon-1  | 
 randomness-beacon-1  | Initializing mnemonic signer...
 randomness-beacon-1  | RandomnessBeacon address: 0x24d2f370dBcE302a8C633454A11Bc8976e13BE92
-randomness-beacon-1  | RPC URL: https://eth-sepolia.g.alchemy.com/v2/qb5CXm9pB1ivADYAg54cPIK843IkNpPd
+randomness-beacon-1  | RPC URL: https://eth-sepolia.g.alchemy.com/v2
 randomness-beacon-1  | Account address: 0xa67578EC38d9d97c6d6E181a51bB2aD49a6B2F38
 randomness-beacon-1  | Starting random number generation and posting to chain...
 randomness-beacon-1  | 
