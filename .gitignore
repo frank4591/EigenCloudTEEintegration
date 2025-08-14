@@ -34,6 +34,8 @@ dist/
 # Dependencies
 node_modules/
 lib/
+!contracts/lib/
+!.devkit/compute-tee/contracts/lib/
 
 # OS files
 .DS_Store
